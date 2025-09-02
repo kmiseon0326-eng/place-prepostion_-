@@ -1,0 +1,429 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prepositions of Place Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Comic Neue', cursive;
+            background: linear-gradient(to bottom right, #a0d2ff, #ffcccb);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .quiz-container {
+            max-width: 800px;
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            margin: 2rem;
+        }
+        .question {
+            display: none;
+        }
+        .question.active {
+            display: block;
+        }
+        .feedback {
+            display: none;
+            margin-top: 1rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .image-preview {
+            max-width: 300px;
+            height: auto;
+            margin-bottom: 1rem;
+            border-radius: 0.75rem;
+            border: 2px solid #e5e7eb;
+        }
+        .answer-input {
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+        .answer-input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 8px rgba(255, 107, 107, 0.5);
+        }
+        .submit-answer, #prev, #next {
+            background: #ff6b6b;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: transform 0.2s ease;
+        }
+        .submit-answer:hover, #prev:hover, #next:hover {
+            transform: scale(1.05);
+        }
+        #prev:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1 class="text-3xl font-bold mb-4 text-center text-gray-800">Prepositions of Place Quiz</h1>
+        <p class="mb-6 text-center text-lg text-gray-700">Type the correct preposition to fill in the blank.</p>
+        <div id="questions">
+            <!-- Question 1 -->
+            <div class="question active" data-answer="on">
+                <p class="text-xl mb-3">1. The cat is sleeping ___ the bed.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 1">
+                <img class="image-preview" alt="Image for question 1" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 1">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 2 -->
+            <div class="question" data-answer="on">
+                <p class="text-xl mb-3">2. My book is ___ the desk.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 2">
+                <img class="image-preview" alt="Image for question 2" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 2">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 3 -->
+            <div class="question" data-answer="in">
+                <p class="text-xl mb-3">3. We play soccer ___ the park.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 3">
+                <img class="image-preview" alt="Image for question 3" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 3">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 4 -->
+            <div class="question" data-answer="in front of">
+                <p class="text-xl mb-3">4. The dog is sitting ___ the house.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 4">
+                <img class="image-preview" alt="Image for question 4" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 4">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 5 -->
+            <div class="question" data-answer="in">
+                <p class="text-xl mb-3">5. The ball is ___ the box.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 5">
+                <img class="image-preview" alt="Image for question 5" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 5">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 6 -->
+            <div class="question" data-answer="next to">
+                <p class="text-xl mb-3">6. I stand ___ my friend at school.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 6">
+                <img class="image-preview" alt="Image for question 6" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 6">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 7 -->
+            <div class="question" data-answer="over">
+                <p class="text-xl mb-3">7. The bird is flying ___ the tree.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 7">
+                <img class="image-preview" alt="Image for question 7" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 7">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 8 -->
+            <div class="question" data-answer="between">
+                <p class="text-xl mb-3">8. The pencil is ___ the book and the notebook.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 8">
+                <img class="image-preview" alt="Image for question 8" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 8">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 9 -->
+            <div class="question" data-answer="near">
+                <p class="text-xl mb-3">9. We live ___ the school, so we walk there.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 9">
+                <img class="image-preview" alt="Image for question 9" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 9">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 10 -->
+            <div class="question" data-answer="under">
+                <p class="text-xl mb-3">10. The mouse is hiding ___ the table.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 10">
+                <img class="image-preview" alt="Image for question 10" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 10">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 11 -->
+            <div class="question" data-answer="on">
+                <p class="text-xl mb-3">11. The picture is ___ the wall.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 11">
+                <img class="image-preview" alt="Image for question 11" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 11">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 12 -->
+            <div class="question" data-answer="in">
+                <p class="text-xl mb-3">12. My brother is ___ the car.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 12">
+                <img class="image-preview" alt="Image for question 12" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 12">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 13 -->
+            <div class="question" data-answer="in front of">
+                <p class="text-xl mb-3">13. The teacher stands ___ the board.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 13">
+                <img class="image-preview" alt="Image for question 13" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 13">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 14 -->
+            <div class="question" data-answer="over">
+                <p class="text-xl mb-3">14. The kite is high ___ the field.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 14">
+                <img class="image-preview" alt="Image for question 14" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 14">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 15 -->
+            <div class="question" data-answer="next to">
+                <p class="text-xl mb-3">15. The chair is ___ the door.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 15">
+                <img class="image-preview" alt="Image for question 15" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 15">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 16 -->
+            <div class="question" data-answer="at">
+                <p class="text-xl mb-3">16. I wait ___ the bus stop every morning.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 16">
+                <img class="image-preview" alt="Image for question 16" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 16">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 17 -->
+            <div class="question" data-answer="under">
+                <p class="text-xl mb-3">17. The toy is ___ the couch.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 17">
+                <img class="image-preview" alt="Image for question 17" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 17">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 18 -->
+            <div class="question" data-answer="behind">
+                <p class="text-xl mb-3">18. The dog runs ___ the tree.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 18">
+                <img class="image-preview" alt="Image for question 18" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 18">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 19 -->
+            <div class="question" data-answer="at">
+                <p class="text-xl mb-3">19. We meet ___ the library after school.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 19">
+                <img class="image-preview" alt="Image for question 19" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 19">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+            <!-- Question 20 -->
+            <div class="question" data-answer="in">
+                <p class="text-xl mb-3">20. The flowers are ___ the garden.</p>
+                <input type="file" accept="image/*" class="image-upload mb-3" aria-label="Upload image for question 20">
+                <img class="image-preview" alt="Image for question 20" style="display: none;">
+                <div class="flex flex-col gap-3">
+                    <input type="text" class="answer-input" placeholder="Type your answer here" aria-label="Answer for question 20">
+                    <button class="submit-answer">Submit</button>
+                </div>
+                <p class="feedback"></p>
+            </div>
+        </div>
+        <div class="flex justify-between mt-6">
+            <button id="prev" class="flex items-center gap-2" disabled><span>🔄 Previous</span></button>
+            <button id="next" class="flex items-center gap-2"><span>🚀 Next</span></button>
+        </div>
+        <p id="score" class="text-center mt-6 text-xl font-bold text-gray-800"></p>
+    </div>
+
+    <script>
+        const questions = document.querySelectorAll('.question');
+        const prevBtn = document.getElementById('prev');
+        const nextBtn = document.getElementById('next');
+        const scoreDisplay = document.getElementById('score');
+        let currentQuestion = 0;
+        let score = 0;
+
+        // Handle image uploads
+        document.querySelectorAll('.image-upload').forEach((input, index) => {
+            input.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = input.nextElementSibling;
+                        img.src = e.target.result;
+                        img.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        // Show current question
+        function showQuestion(index) {
+            questions.forEach((q, i) => {
+                q.classList.toggle('active', i === index);
+            });
+            prevBtn.disabled = index === 0;
+            nextBtn.innerHTML = index === questions.length - 1 ? '<span>🚀 Finish</span>' : '<span>🚀 Next</span>';
+        }
+
+        // Update score display
+        function updateScore() {
+            scoreDisplay.textContent = `Score: ${score} / ${questions.length}`;
+        }
+
+        // Handle answer submission
+        questions.forEach((question, index) => {
+            const input = question.querySelector('.answer-input');
+            const submitBtn = question.querySelector('.submit-answer');
+            const feedback = question.querySelector('.feedback');
+            submitBtn.addEventListener('click', () => {
+                const selected = input.value.trim().toLowerCase();
+                const correct = question.getAttribute('data-answer');
+                if (selected === correct) {
+                    feedback.textContent = '😊 Correct! Good job!';
+                    feedback.classList.add('text-green-600');
+                    feedback.classList.remove('text-red-600');
+                    score += 1;
+                } else {
+                    feedback.textContent = `❌ Sorry, the correct answer is "${correct}".`;
+                    feedback.classList.add('text-red-600');
+                    feedback.classList.remove('text-green-600');
+                }
+                feedback.style.display = 'block';
+                input.disabled = true;
+                submitBtn.disabled = true;
+                updateScore();
+            });
+        });
+
+        // Navigation buttons
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                alert(`Quiz finished! Your final score is ${score} / ${questions.length}.`);
+            }
+        });
+
+        updateScore();
+        showQuestion(currentQuestion);
+    </script>
+</body>
+</html>
